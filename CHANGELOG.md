@@ -1,3 +1,18 @@
+## [0.8.3] - 2026-11-22
+
+### Fixed
+
+- **任务列表 todo 不翻译**：`translateTodoContent` 之前只构造 notice，官方任务面板仍显示英文。现在通过 `session.append('todo/write', { todos })` 写入「中文（English）」的新快照；未来 `todo_write` 在 `todo/write` 事件后迁移，已有列表在下一次 `agent/pre-step` / turn 边界迁移，状态不变。
+- 注意：DSH 在 `tools/pre-execute` 前会 deepFreeze 工具参数，不能直接改写 `todo_write` arguments；因此采用 session 快照迁移，而不是修改执行参数。
+
+### Docs
+
+- README / SECURITY / 设置项文案说明：`translateTodoContent` 会写入并显示中文标题，已有列表下次 turn 迁移。
+
+### Tests
+
+- 合计 **130 项测试**；typecheck、build 全绿。
+
 ## [0.8.2] - 2026-11-22
 
 ### Fixed

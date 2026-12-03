@@ -235,6 +235,32 @@ test('translates English todo titles into Chinese inside a notice', async () => 
   assert.match(notice.content[0].text, /编写部署文档（Write deployment docs）/)
 })
 
+
+test('migrates an already-stored English todo list on the next turn', async () => {
+  const appended: Array<{ type: string; data: any }> = []
+  const owner = {
+    session: {
+      id: 'migration-session',
+      requestHeader: () => ({ config: { provider: 'p', model: 'm' } }),
+      snapshotEvents: () => [{ type: 'todo/write', data: { todos: [todo('Existing release checklist', 'in_progress')] } }],
+      append: (type: string, data: unknown) => { appended.push({ type, data }) },
+    },
+  }
+  const llm = {
+    stream: () => (async function* () {
+      yield { type: 'text-delta', index: 0, text: '["现有发布检查清单"]' }
+      yield { type: 'finish', reason: { kind: 'stop' } }
+    })(),
+  }
+  const h = harness({ locale: 'zh', translateTodoContent: true }, owner, { llm })
+  h.session({ type: 'turn/start', data: {} })
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(appended.length, 1)
+  assert.equal(appended[0].type, 'todo/write')
+  assert.equal(appended[0].data.todos[0].content, '现有发布检查清单（Existing release checklist）')
+  assert.equal(appended[0].data.todos[0].status, 'in_progress')
+})
+
 test('completion detection matches a finished routing phase and builds a payload', () => {
   const todos = [
     todo('PCB 自动布线', 'in_progress'),

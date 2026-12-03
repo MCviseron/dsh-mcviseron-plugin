@@ -544,6 +544,53 @@ function suggestedTodoPayload(todos: TodoItem[], matched: TodoItem): string | un
   return JSON.stringify({ todos: next })
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+interface SessionRecordLike {
+  readonly id?: unknown
+  readonly requestHeader?: () => unknown
+  readonly snapshotEvents?: () => readonly unknown[]
+  readonly append?: (type: string, data: unknown) => unknown
+}
+
+function latestTodos(session: SessionRecordLike): TodoItem[] | null {
+  try {
+    const events = session.snapshotEvents?.()
+    if (!Array.isArray(events)) return null
+    for (let index = events.length - 1; index >= 0; index -= 1) {
+      const event = events[index] as { type?: unknown; data?: unknown } | undefined
+      if (event?.type !== 'todo/write') continue
+      return readTodos(event.data)
+    }
+  } catch {
+    /* a host without snapshot access keeps the current list untouched */
+  }
+  return null
+}
+
+/**
+ * Migrate an already-stored English plan once, so the official task panel
+ * displays the same bilingual titles as future todo_write calls.
+ */
+async function migrateStoredTodoList(session: SessionRecordLike, config: ResolvedConfig, ctx: Context): Promise<void> {
+  if (!config.translateTodoContent) return
+  const todos = latestTodos(session)
+  if (todos === null || todos.length === 0) return
+  const context = noticeContext({ session } as AgentLike, config, ctx)
+  if (!context.translate) return
+  const contents = todos.map(todo => todo.content)
+  const translated = await displayTodoContents(contents, context)
+  if (!translated.some((value, index) => value !== contents[index])) return
+  if (typeof session.append !== 'function') return
+  try {
+    session.append('todo/write', { todos: translated.map((content, index) => ({ content, status: todos[index].status })) })
+  } catch {
+    /* a disposed session or host-owned fold rejects the migration */
+  }
+}
+
 /**
  * Install the todo plan guard on the master plugin context.
  *
@@ -670,6 +717,7 @@ export function installTaskGuard(ctx: Context, input?: TaskGuardConfig): void {
 
   bus.on('agent/pre-step', async (payload, next) => {
     const sessionId = sessionIdOf(payload.agent)
+    void migrateStoredTodoList(payload.agent.session as unknown as SessionRecordLike, config, ctx)
     if (sessionId !== '') intentBuffers.delete(sessionId)
     const state = sessions.get(sessionId)
     if (state !== undefined) {
@@ -702,6 +750,7 @@ export function installTaskGuard(ctx: Context, input?: TaskGuardConfig): void {
     if (event.type === 'turn/start' || event.type === 'turn/end') {
       sessions.delete(sessionId)
       intentBuffers.delete(sessionId)
+      void migrateStoredTodoList(session as unknown as SessionRecordLike, config, ctx)
       return
     }
 
@@ -709,6 +758,7 @@ export function installTaskGuard(ctx: Context, input?: TaskGuardConfig): void {
       const todos = readTodos(event.data)
       if (todos !== null) resetState(sessions, sessionId, todos)
       intentBuffers.delete(sessionId)
+      void migrateStoredTodoList(session as unknown as SessionRecordLike, config, ctx)
     }
   })
 }

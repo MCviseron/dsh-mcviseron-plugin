@@ -45,7 +45,7 @@ MCviseron 的 **DeepSeek Harness（DSH）总插件**：一个 npm 包、一个 `
 - 都通过官方 `tools/post-execute` 的 `additionalContexts` 送达，不注册 system prompt 段落，不注入用户提示词。
 - 可选严格模式：`rejectMissingActive: true` 拒绝缺少 active 的写入；`blockAfterCalls: N` 在停滞过久时硬拦截下一次工具调用。
 - **步骤意图 + 阶段完成检测**（`detectStepIntent`）：监听官方 `agent/assistant-stream`，识别「Now I will …」「接下来…」「Now building the PCB」等步骤意图，以及「All 46 nets routed」「DRC passes clean」「原理图完成」等阶段完成语句。意图按中英文阶段关键词（schematic/原理图、routing/布线、DRC/校验 等）匹配 `pending` todo；完成语句匹配当前 `in_progress` todo。命中时附一条**定向 notice**（每条消息最多一次），带可直接发送的 `todo_write` JSON；不匹配、没有流、解析失败都静默跳过，**绝不阻塞任务**。
-- **中文 todo 展示**（`translateTodoContent`）：notice 里的英文 todo 标题会经 `llm` 批量翻译成「中文（English）」显示，按标题缓存、超时 3 秒可配；翻译失败就显示原文。notice 里还会提示「todo 内容可以直接用中文书写」。**只影响 notice 展示，不改写模型写入的 todo 列表**。
+- **中文 todo 标题**（`translateTodoContent`）：英文 todo 标题经 `llm` 批量翻译成「中文（English）」，并在下一次 turn 通过一条新的 `todo/write` 快照迁移已有列表；任务面板与 notice 都显示中文，状态不变。按标题缓存、超时 3 秒可配；翻译失败保留原文。
 - notice 的 source kind 按会话格式自动选择：v4 用 `plugin:task-guard`，v3 用 `plugin` + `plugin: 'task-guard'`。
 
 ### 4. 重启 / 关闭 DSH
@@ -191,7 +191,7 @@ pnpm add dsh-mcviseron-plugin
 | `include` | string[] | `[]` | 只统计这些工具名（支持 `*`）；空 = 全部 |
 | `exclude` | string[] | `todo_write`, `ask_user_question` | 不统计的工具名 |
 | `detectStepIntent` | boolean | `true` | 从思考/正文里识别「Now I will …」等句式并匹配 pending todo，命中时发一条定向 notice（仅建议） |
-| `translateTodoContent` | boolean | `true` | notice 中的英文 todo 标题翻译为「中文（English）」显示 |
+| `translateTodoContent` | boolean | `true` | 英文 todo 标题写入为「中文（English）」，迁移已有列表并显示在任务面板/notice |
 | `todoTranslationTimeoutMs` | number | `3000` | 单次批量 todo 翻译超时，500–15000 |
 
 ### `restart`
@@ -250,12 +250,12 @@ DSH 0.2 的官方设置 apiproxy 不向浏览器暴露第三方命名空间，�
 
 | DSH 版本 | 状态 |
 | --- | --- |
-| `0.2.2-rc.5` | ✅ 预适配（0.2.2-rc.5 类型/依赖 + 129 项测试；当前桌面仍为 rc.3） |
-| `0.2.2-rc.3` | ✅ 当前桌面安装（rc.3 类型/依赖 + 129 项测试；真实运行时验证） |
-| `0.2.2-rc.1` | ✅ 兼容（0.2.2-rc.1 类型/依赖 + 129 项测试） |
-| `0.2.1-rc.5` | ✅ 兼容（rc.5 类型/依赖 + 129 项测试） |
-| `0.2.1-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 129 项测试） |
-| `0.2.1-rc.2` | ✅ 当前桌面运行版本（129 项测试 + 真实 Cordis 上下文） |
+| `0.2.2-rc.5` | ✅ 预适配（0.2.2-rc.5 类型/依赖 + 130 项测试；当前桌面仍为 rc.3） |
+| `0.2.2-rc.3` | ✅ 当前桌面安装（rc.3 类型/依赖 + 130 项测试；真实运行时验证） |
+| `0.2.2-rc.1` | ✅ 兼容（0.2.2-rc.1 类型/依赖 + 130 项测试） |
+| `0.2.1-rc.5` | ✅ 兼容（rc.5 类型/依赖 + 130 项测试） |
+| `0.2.1-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 130 项测试） |
+| `0.2.1-rc.2` | ✅ 当前桌面运行版本（130 项测试 + 真实 Cordis 上下文） |
 | `0.2.0-rc.x` | ✅ peer 范围覆盖（同一套设置、审批与 hook 接缝） |
 | `0.1.x` | ❌ 不支持：0.1 的插件自行注册设置命名空间，与本插件的条目 id 命名空间模型不同 |
 
@@ -321,7 +321,7 @@ test/
 
 ```bash
 pnpm install
-pnpm check     # typecheck + 129 项测试 + 构建
+pnpm check     # typecheck + 130 项测试 + 构建
 ```
 
 构建产物：`lib/index.js`（master ESM）、`lib/appearance.js`、`lib/auto-review-fix.js`、`lib/task-guard.js`、`lib/restart.js` 与 `lib/client.js`（浏览器模块）。`lib/` 不入库。

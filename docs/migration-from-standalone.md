@@ -71,7 +71,7 @@ Todo 守卫字段名也完全一致（`enabled`、`locale`、`staleAfterCalls`�
 
 - 条目 `mcviseron-auto-review` 更名为 **`mcviseron-auto-review-fix`**，模块改为 `dsh-mcviseron-plugin/auto-review-fix`；profile 里直接改 id 与 name 即可，配置字段不变。
 - `mcviseron-task-guard` 新增三个可选字段：`detectStepIntent`（默认 `true`）、`translateTodoContent`（默认 `true`）、`todoTranslationTimeoutMs`（默认 `3000`）。不写即用默认值。
-- 注意：`translateTodoContent` 会把 notice 中的 todo 标题经宿主 `llm` 发出用于翻译；不需要时显式设为 `false`。
+- 注意：`translateTodoContent` 会把 todo 标题经宿主 `llm` 翻译并写入新的 `todo/write` 快照；不需要时显式设为 `false`。
 
 ## 2. 从 0.2.0 的嵌套配置迁移
 

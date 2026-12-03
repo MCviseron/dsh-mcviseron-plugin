@@ -42,7 +42,7 @@ MCviseron's **master plugin for DeepSeek Harness (DSH)**: one npm package and on
 - Optional strict modes: `rejectMissingActive`, `blockAfterCalls`.
 - Source kind follows the session format: v4 uses `plugin:task-guard`, v3 uses `plugin` + `plugin: 'task-guard'`.
 - **Step-intent detection** (`detectStepIntent`): watches the official `agent/assistant-stream` text/reasoning deltas for phrases such as "Now I will …" / "接下来我会 …" and matches them against pending todos. A match adds one targeted, advisory notice per step (with a ready-to-send `todo_write` JSON); a miss, a missing stream, or malformed data is silently skipped and never blocks the task.
-- **Chinese todo display** (`translateTodoContent`): English todo titles in notices are batch-translated into "中文（English）" through the host `llm` service (cached per title, 3 s default timeout, original text on failure). Display only — the model's stored todo list is never rewritten.
+- **Chinese todo titles** (`translateTodoContent`): English titles are batch-translated into "中文（English）" and stored; an existing list is migrated on the next turn through a new `todo/write` snapshot. The task panel and notices show Chinese while statuses stay unchanged (cached, 3 s default timeout, original text on failure).
 
 ### 4. Restart / close DSH
 
@@ -155,12 +155,12 @@ Defaults: appearance off / `08:00–23:00`; auto-review both guards on, 6 s, 400
 
 | DSH version | Status |
 | --- | --- |
-| `0.2.2-rc.5` | ✅ pre-adapted (0.2.2-rc.5 types/deps + 129 tests; current desktop still rc.3) |
-| `0.2.2-rc.3` | ✅ current desktop (rc.3 types/deps + 129 tests; real runtime verified) |
-| `0.2.2-rc.1` | ✅ compatible (0.2.2-rc.1 types/deps + 129 tests) |
-| `0.2.1-rc.5` | ✅ compatible (rc.5 types/deps + 129 tests) |
-| `0.2.1-rc.3` | ✅ compatible (rc.3 types/deps + 129 tests) |
-| `0.2.1-rc.2` | ✅ current desktop runtime (129 tests + real Cordis contexts) |
+| `0.2.2-rc.5` | ✅ pre-adapted (0.2.2-rc.5 types/deps + 130 tests; current desktop still rc.3) |
+| `0.2.2-rc.3` | ✅ current desktop (rc.3 types/deps + 130 tests; real runtime verified) |
+| `0.2.2-rc.1` | ✅ compatible (0.2.2-rc.1 types/deps + 130 tests) |
+| `0.2.1-rc.5` | ✅ compatible (rc.5 types/deps + 130 tests) |
+| `0.2.1-rc.3` | ✅ compatible (rc.3 types/deps + 130 tests) |
+| `0.2.1-rc.2` | ✅ current desktop runtime (130 tests + real Cordis contexts) |
 | `0.2.0-rc.x` | ✅ covered by the peer range |
 | `0.1.x` | ❌ unsupported (different settings-namespace model) |
 
