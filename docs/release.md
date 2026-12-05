@@ -1,12 +1,12 @@
 # 发布 dsh-mcviseron-plugin 到 npm
 
-## 当前状态（2026-10-23）
+## 当前状态（2026-11-22）
 
-- 包名 **`dsh-mcviseron-plugin` 当前发布 0.7.3**；v0.6.3 的 host bundle 导入缺陷由 v0.6.4 修复，v0.6.5 修复会话后动作工具注册与 turn/end 监听。
+- 包名 **`dsh-mcviseron-plugin` 当前发布 0.8.3**（npm 自动安全审查完成后为 latest）；0.8.0、0.8.2 未发布，分别由 0.8.1、0.8.3 取代。0.8.3 包含侧边栏重启快捷入口与 0.8.2 的自动化任务 API 文案。
 - npm 账号 `mcviseron` 已恢复正常，可执行首次手动发布。
 - 本机全局 registry 指向 npmmirror，发布时必须显式指定 `--registry=https://registry.npmjs.org/`。
-- 首次发布 **v0.6.1 已手动完成**；从 **v0.6.2** 起由 `.github/workflows/publish.yml` 通过 OIDC Trusted Publishing 发布，tag 推送即发布。
-- **不要安装 0.6.3**：该版本的 host bundle 在启动时触发 `Dynamic require of "events"`，插件会被 DSH 判为加载失败。
+- 首次发布 **v0.6.1 已手动完成**；此后由 `.github/workflows/publish.yml` 通过 OIDC Trusted Publishing 发布，tag 推送即发布。
+- **0.8.0、0.8.2 跳过**：0.8.0 的 tag workflow 在 CI 阶段失败，0.8.2 只完成代码/文档准备；两者都未发布，npm 历史中不会出现。
 
 ## 首次发布（账号解冻后）
 
@@ -49,7 +49,7 @@
 
    ```powershell
    npm view dsh-mcviseron-plugin version dist-tags.latest --registry=https://registry.npmjs.org/
-   curl.exe -sI https://registry.npmjs.org/dsh-mcviseron-plugin/-/dsh-mcviseron-plugin-0.7.3.tgz | Select-Object -First 1
+   curl.exe -sI https://registry.npmjs.org/dsh-mcviseron-plugin/-/dsh-mcviseron-plugin-0.8.3.tgz | Select-Object -First 1
    curl.exe -X PUT "https://registry.npmmirror.com/-/package/dsh-mcviseron-plugin/syncs"
    ```
 
@@ -77,7 +77,7 @@ Trusted Publisher 绑定后，**推送 `v*` tag 即直接发布**，不再需要
 
 > `workflow_dispatch` 默认只做 `npm pack --dry-run`；要发布当前 `main` 的版本，取消勾选 `dry-run` 再运行。
 >
-> 从 v0.6.3 起 tag 推送直接发布；v0.6.4 覆盖 v0.6.3 的启动导入缺陷；v0.6.5 修复会话后动作；v0.6.6 加入 Auto review 上下文裁剪、认证 cookie 清理和全局 AI 提示。
+> 最近版本：0.7.8 修复 Linux CI 临时目录；0.8.0/0.8.1 加入 Linux/Web/云重启与关闭并修复 CI；0.8.2 跳过；0.8.3 加入侧边栏重启快捷入口。
 
 ## 回滚与故障
 

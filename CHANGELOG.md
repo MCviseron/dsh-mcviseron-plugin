@@ -1,5 +1,9 @@
 ## [0.8.3] - 2026-11-22
 
+### Added
+
+- **侧边栏底部重启快捷入口**：注册 `sidebar.footer.action`，在设置菜单上方增加「重启 DSH」按钮；宽栏显示图标+文字，窄栏只显示图标。点击复用现有重启路由，设置页的重启/关闭按钮保持不变。路由不可用时按钮自动隐藏。
+
 ### Fixed
 
 - **任务列表 todo 不翻译**：`translateTodoContent` 之前只构造 notice，官方任务面板仍显示英文。现在通过 `session.append('todo/write', { todos })` 写入「中文（English）」的新快照；未来 `todo_write` 在 `todo/write` 事件后迁移，已有列表在下一次 `agent/pre-step` / turn 边界迁移，状态不变。
@@ -13,17 +17,7 @@
 
 - 合计 **130 项测试**；typecheck、build 全绿。
 
-## [0.8.3] - 2026-11-22
-
-### Added
-
-- **侧边栏底部重启快捷入口**：注册 `sidebar.footer.action`，在设置菜单上方增加「重启 DSH」按钮；宽栏显示图标+文字，窄栏只显示图标。点击复用现有重启路由，设置页的重启/关闭按钮保持不变。路由不可用时按钮自动隐藏。
-
-### Tests
-
-- 合计 **130 项测试**；typecheck、build 全绿。
-
-## [0.8.2] - 2026-11-22
+## [0.8.2] - 2026-11-22（未发布，由 0.8.3 取代）
 
 ### Fixed
 
@@ -43,7 +37,7 @@
 
 - 129 项测试；typecheck、build 全绿。
 
-## [0.8.0] - 2026-11-22
+## [0.8.0] - 2026-11-22（未发布，由 0.8.1 取代）
 
 ### Added
 
@@ -54,20 +48,6 @@
 ### Tests
 
 - 合计 **129 项测试**；typecheck、build 全绿。
-
-## [Unreleased]
-
-### 计划中
-
-- 将「按时间切换」扩展为多时段表（例如白天的多个浅色窗口）。
-- 设置行支持「立即测试」预览按钮。
-- Restart 组件支持 macOS/Linux（当前仅 Windows 桌面版）。
-
-## [Unreleased]
-
-### Docs
-
-- 在 `docs/automation-tasks.md` 补充 Host Schedule 管理 API：0.2.2 的 `list({}) -> { items }`、`create(request, sessionId, signal)`、`edit({ id, action, patch }, sessionId, signal)`，以及旧版 `list({ sessionId })` / `create(sessionId, request)` / `update` / `delete` 的兼容层与 timing 映射；README 组件表加入文档链接。
 
 ## [0.7.8] - 2026-11-22
 
