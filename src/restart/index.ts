@@ -182,11 +182,13 @@ function restartLogPath(): string {
  * @param delaySeconds - how long the task waits before starting the application.
  * @returns PowerShell registration script text.
  */
-export function makeTaskScript(target: RestartTarget, taskName: string, delaySeconds: number): string {
+export function makeTaskScript(target: RestartTarget, taskName: string, delaySeconds: number, helperPath = ""): string {
   const quote = (value: string): string => "'" + value.replace(/'/g, "''") + "'"
   return [
     '$user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name',
-    `$action = New-ScheduledTaskAction -Execute ${quote(target.exePath)} -WorkingDirectory ${quote(dirname(target.exePath))}`,
+    helperPath === ""
+      ? `$action = New-ScheduledTaskAction -Execute ${quote(target.exePath)} -WorkingDirectory ${quote(dirname(target.exePath))}`
+      : `$action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ${quote('-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + helperPath + '"')} -WorkingDirectory ${quote(dirname(target.exePath))}`,
     `$trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddSeconds(${delaySeconds})`,
     '$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited',
     `Register-ScheduledTask -TaskName ${quote(taskName)} -Action $action -Trigger $trigger -Principal $principal -Force | Out-Null`,
@@ -266,17 +268,38 @@ export function closeDesktop(target?: RestartTarget): void {
   }, 300)
 }
 
+/** Build a Task Scheduler helper that waits for old processes before starting the app. */
+export function makeRestartHelper(target: RestartTarget, logPath = restartLogPath()): string {
+  const quote = (value: string): string => "'" + value.replace(/'/g, "''") + "'"
+  return [
+    '$ErrorActionPreference = "SilentlyContinue"',
+    '$mainPid = ' + String(target.mainPid ?? 0),
+    '$hostPid = ' + String(target.hostPid),
+    '$deadline = (Get-Date).AddSeconds(30)',
+    'while ((Get-Date) -lt $deadline) {',
+    '  if (-not (Get-Process -Id $mainPid -ErrorAction SilentlyContinue) -and -not (Get-Process -Id $hostPid -ErrorAction SilentlyContinue)) { break }',
+    '  Start-Sleep -Milliseconds 200',
+    '}',
+    'Start-Sleep -Milliseconds 700',
+    'Start-Process -FilePath ' + quote(target.exePath) + ' -WorkingDirectory ' + quote(dirname(target.exePath)) + ' | Out-Null',
+    'Add-Content -LiteralPath ' + quote(logPath) + ' -Value ((Get-Date).ToString("o") + " helper: launched " + ' + quote(target.exePath.replace(/'/g, "''")) + ') -Encoding UTF8',
+  ].join('\n')
+}
+
 /** Register the direct-launch task, then close the Electron main process. */
 function launchHelper(target: RestartTarget): void {
   const logFile = restartLogPath()
+  let helperPath = ''
   try {
+    helperPath = join(tmpdir(), 'dsh-mcviseron-restart-helper.ps1')
+    writeFileSync(helperPath, makeRestartHelper(target), 'utf8')
     execFileSync('powershell.exe', [
       '-NoProfile',
       '-NonInteractive',
       '-WindowStyle',
       'Hidden',
       '-Command',
-      makeTaskScript(target, RESTART_TASK_NAME, RESTART_DELAY_SECONDS),
+      makeTaskScript(target, RESTART_TASK_NAME, RESTART_DELAY_SECONDS, helperPath),
     ], { windowsHide: true, timeout: 20_000, encoding: 'utf8' })
     appendFileSync(logFile, `${new Date().toISOString()} host: scheduled ${target.exePath} in ${RESTART_DELAY_SECONDS}s\n`, 'utf8')
   } catch (error) {

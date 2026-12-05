@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import test from 'node:test'
-import { deriveDesktopAppPath, makeRestartRoutes, makeTaskScript, RESTART_API, resolveProcessRestartTarget, resolveRestartTarget, type RestartTarget } from '../src/restart/index.ts'
+import { deriveDesktopAppPath, makeRestartHelper, makeRestartRoutes, makeTaskScript, RESTART_API, resolveProcessRestartTarget, resolveRestartTarget, type RestartTarget } from '../src/restart/index.ts'
 
 const exists = (path: string) => path === 'D:/DeepSeek Harness/DeepSeek Harness.exe'
 
@@ -156,4 +156,15 @@ test('execute close action dispatches close without a restart target', async () 
   assert.equal(response.status, 200)
   assert.equal(response.body.closing, true)
   assert.deepEqual(closed, [undefined])
+})
+
+test('the Windows helper waits for old processes before starting the app', () => {
+  const target: RestartTarget = { mainPid: 11, hostPid: 22, exePath: 'D:/DeepSeek Harness/DeepSeek Harness.exe' }
+  const helper = makeRestartHelper(target, 'C:/temp/restart.log')
+  assert.match(helper, /Get-Process -Id \$mainPid/)
+  assert.match(helper, /Get-Process -Id \$hostPid/)
+  assert.match(helper, /Start-Process -FilePath 'D:\/DeepSeek Harness\/DeepSeek Harness\.exe'/)
+  const task = makeTaskScript(target, 'DSH-MCviseron-Restart', 6, 'C:/temp/restart-helper.ps1')
+  assert.match(task, /New-ScheduledTaskAction -Execute 'powershell\.exe'/)
+  assert.match(task, /restart-helper\.ps1/)
 })

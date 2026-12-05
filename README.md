@@ -52,7 +52,7 @@ MCviseron 的 **DeepSeek Harness（DSH）总插件**：一个 npm 包、一个 `
 
 - Windows 桌面版：「设置 → MCviseron 插件 → 重启 / 关闭」子页提供重启与关闭按钮，点击后确认并重启/关闭桌面应用。
 - Linux / Web / 云服务器：普通 `dsh web` 使用 detached reexec；systemd / Docker / Kubernetes / PID 1 使用 supervisor-exit（退出码 75）；关闭使用 exit 0，保持停止还是被托管器拉起由部署策略决定。详见 [docs/linux-restart.md](docs/linux-restart.md)。
-- 重启方式：Host 写一个临时 PowerShell 助手（detached），先关闭 Electron 主进程；Host 在 IPC 断开后按官方流程优雅关闭所有插件与会话；助手等待主进程与 Host 退出后，清除 `ELECTRON_RUN_AS_NODE` 并重新启动应用。
+- 重启方式：Host 注册一个隐藏的 Task Scheduler PowerShell helper；helper 先等待旧 Electron 主进程与 Host PID 退出（最多 30 秒），再启动应用，避免单实例锁导致新进程直接退出。
 - 会中断正在运行的任务（与托盘「退出」的提示一致），不会修改插件、配置或会话记录。
 - 只在桌面版可用；`dsh web` 下状态接口返回不可用，设置行自动隐藏。
 - **为什么不做成托盘菜单项**：DSH 的托盘菜单由 Electron 主进程的 `lib/main.js` 直接构建（`DesktopTray`），插件运行在独立的 Host 子进程里，官方没有提供托盘扩展点；因此本组件只能在设置页提供等价入口。
@@ -250,12 +250,12 @@ DSH 0.2 的官方设置 apiproxy 不向浏览器暴露第三方命名空间，�
 
 | DSH 版本 | 状态 |
 | --- | --- |
-| `0.2.2-rc.5` | ✅ 预适配（0.2.2-rc.5 类型/依赖 + 130 项测试；当前桌面仍为 rc.3） |
-| `0.2.2-rc.3` | ✅ 当前桌面安装（rc.3 类型/依赖 + 130 项测试；真实运行时验证） |
-| `0.2.2-rc.1` | ✅ 兼容（0.2.2-rc.1 类型/依赖 + 130 项测试） |
-| `0.2.1-rc.5` | ✅ 兼容（rc.5 类型/依赖 + 130 项测试） |
-| `0.2.1-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 130 项测试） |
-| `0.2.1-rc.2` | ✅ 当前桌面运行版本（130 项测试 + 真实 Cordis 上下文） |
+| `0.2.2-rc.5` | ✅ 预适配（0.2.2-rc.5 类型/依赖 + 131 项测试；当前桌面仍为 rc.3） |
+| `0.2.2-rc.3` | ✅ 当前桌面安装（rc.3 类型/依赖 + 131 项测试；真实运行时验证） |
+| `0.2.2-rc.1` | ✅ 兼容（0.2.2-rc.1 类型/依赖 + 131 项测试） |
+| `0.2.1-rc.5` | ✅ 兼容（rc.5 类型/依赖 + 131 项测试） |
+| `0.2.1-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 131 项测试） |
+| `0.2.1-rc.2` | ✅ 当前桌面运行版本（131 项测试 + 真实 Cordis 上下文） |
 | `0.2.0-rc.x` | ✅ peer 范围覆盖（同一套设置、审批与 hook 接缝） |
 | `0.1.x` | ❌ 不支持：0.1 的插件自行注册设置命名空间，与本插件的条目 id 命名空间模型不同 |
 
@@ -321,7 +321,7 @@ test/
 
 ```bash
 pnpm install
-pnpm check     # typecheck + 130 项测试 + 构建
+pnpm check     # typecheck + 131 项测试 + 构建
 ```
 
 构建产物：`lib/index.js`（master ESM）、`lib/appearance.js`、`lib/auto-review-fix.js`、`lib/task-guard.js`、`lib/restart.js` 与 `lib/client.js`（浏览器模块）。`lib/` 不入库。

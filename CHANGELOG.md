@@ -1,3 +1,13 @@
+## [0.8.4] - 2026-12-06
+
+### Fixed
+
+- **Windows 重启偶发只关闭不拉起**：Task Scheduler 在旧 Electron/Host 尚未完全退出时就启动新实例，单实例锁会让新进程直接退出。现在任务 action 改为隐藏的 PowerShell helper，先等待旧 main/host PID 消失（最多 30 秒），再启动应用；设置页和侧边栏共用同一路由，二者都修复。
+
+### Tests
+
+- 合计 **131 项测试**；typecheck、build 全绿。
+
 ## [0.8.3] - 2026-11-22
 
 ### Added
