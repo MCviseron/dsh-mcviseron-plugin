@@ -11,7 +11,7 @@ MCviseron 的 **DeepSeek Harness（DSH）总插件**：一个 npm 包、一个 `
 | **外观 · 按时间自动切换深浅色** | `mcviseron` 顶层字段 | 「设置 → 通用 → 外观」新增选项，按本机时间切换浅/深色 |
 | **Auto review 修复** | `mcviseron.autoReviewFix` | 关机不再把 Auto 会话写成完全访问；人审提示追加中文译文 |
 | **Todo 计划守卫** | `mcviseron.taskGuard` | 多阶段任务忘记更新 todo 时发出 notice（可选硬拦截） |
-| **重启 / 关闭 DSH** | `mcviseron.restart` | 「设置 → MCviseron 插件」里的重启/关闭按钮：Windows 桌面版重启应用；Linux/Web/云服务器使用 supervisor-exit 或 detached reexec |
+| **重启 / 关闭 DSH** | `mcviseron.restart` | 设置页的重启/关闭按钮，以及侧边栏底部「重启 DSH」快捷按钮；Windows 桌面版重启应用，Linux/Web/云服务器使用 supervisor-exit 或 detached reexec |
 | **会话后动作** | `mcviseron.sessionEnd` | 输入框左侧「会话后重启」下拉；AI 工具可设置；重启等待任务结束 |
 | **认证 cookie 清理** | 内置 | 每次页面加载过期旧 `dsh-auth-*`，只保留当前，避免重启把请求头推到 16KB |
 | **自动化任务编辑** | 内置工具 | `automation_task_list/create/update/delete` 直接调用 Host schedule 并自动存盘；API 兼容说明见 [docs/automation-tasks.md](docs/automation-tasks.md) |

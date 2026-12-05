@@ -11,7 +11,7 @@ MCviseron's **master plugin for DeepSeek Harness (DSH)**: one npm package and on
 | **Appearance · light/dark by time** | `mcviseron` top-level fields | Adds a settings row below DSH's Appearance row and switches the palette from the local wall clock |
 | **Auto-review hardening** | `mcviseron.autoReviewFix` | Stops the whole-Host shutdown from persisting Full access over an Auto session; appends a Chinese translation to the manual-approval prompt |
 | **Todo plan guard** | `mcviseron.taskGuard` | Advisory notices (optional hard stop) when multi-stage work stops updating its todo plan |
-| **Restart / close DSH** | `mcviseron.restart` | Settings tab that restarts or closes the Windows desktop app or a Linux/Web/cloud DSH process (supervisor-exit or detached reexec); see [docs/linux-restart.md](docs/linux-restart.md) |
+| **Restart / close DSH** | `mcviseron.restart` | Settings tab plus the sidebar-footer **Restart DSH** shortcut; Windows desktop app or Linux/Web/cloud process (supervisor-exit or detached reexec); see [docs/linux-restart.md](docs/linux-restart.md) |
 | **After-session action** | `mcviseron.sessionEnd` | “Restart after session” dropdown in the composer; the AI tool can arm it; restart waits for running tasks |
 | **Auth-cookie cleanup** | built in | Expires old `dsh-auth-*` cookies on every page load, keeping only the current one so restarts cannot push the request header to 16 KB |
 | **Automation task editing** | built-in tools | `automation_task_list/create/update/delete` call the Host schedule service and persist automatically; see [docs/automation-tasks.md](docs/automation-tasks.md) for API compatibility |

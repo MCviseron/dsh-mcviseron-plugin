@@ -8,6 +8,7 @@ import { AppearanceScheduleRow } from './AppearanceScheduleRow.tsx'
 import { FallbackRestartRow } from './FallbackRestartRow.tsx'
 import { SessionEndControl } from './SessionEndControl.tsx'
 import { SettingsSection } from './SettingsSection.tsx'
+import { SidebarRestartAction } from './SidebarRestartAction.tsx'
 import { ScheduleDriver, type ThemeFace } from './driver.ts'
 import { en, zh, type McviseronKey } from './locales.ts'
 import { sectionPresence } from './section-presence.ts'
@@ -134,6 +135,13 @@ export function apply(ctx: ClientContext): void {
     order: 20,
     locale: NS,
   }, SessionEndControl)
+
+  registerSafely(ctx, 'sidebar.footer.action', {
+    id: 'mcviseron-restart',
+    order: 90,
+    label: '重启 DSH',
+    locale: NS,
+  }, SidebarRestartAction)
 
   registerSafely(ctx, 'settings.section', {
     id: 'mcviseron',

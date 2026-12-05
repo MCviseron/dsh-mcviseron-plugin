@@ -76,7 +76,9 @@ restartPolicy: OnFailure
 
 直接运行 `dsh web` 时使用 reexec helper；关闭后进程直接结束，不会被重新拉起。
 
-## 设置页与会话后动作
+## 设置页、侧边栏与会话后动作
+
+侧边栏底部新增 **「重启 DSH」** 快捷按钮（`sidebar.footer.action`，位于设置上方）；它复用同一 `/api/dsh-mcviseron/restart/execute` 路由，不替代设置页。「设置」里原有的重启/关闭按钮保持不变。
 
 - 「重启 / 关闭」设置页同时提供重启与关闭按钮；
 - 状态会显示当前模式（desktop / reexec / supervisor-exit）；
