@@ -2,7 +2,7 @@
 
 ## 当前状态（2026-12-06）
 
-- 包名 **`dsh-mcviseron-plugin` 当前发布 0.8.4**；0.8.0、0.8.2 未发布，分别由 0.8.1、0.8.3 取代。0.8.4 修复 Windows 重启时旧进程未退出导致新实例不拉起的问题。
+- 包名 **`dsh-mcviseron-plugin` 当前发布 0.8.5**；0.8.0、0.8.2 未发布，分别由 0.8.1、0.8.3 取代。0.8.5 回退 0.8.4 的 Windows 重启 helper，恢复 Task Scheduler 直接启动逻辑。
 - npm 账号 `mcviseron` 已恢复正常，可执行首次手动发布。
 - 本机全局 registry 指向 npmmirror，发布时必须显式指定 `--registry=https://registry.npmjs.org/`。
 - 首次发布 **v0.6.1 已手动完成**；此后由 `.github/workflows/publish.yml` 通过 OIDC Trusted Publishing 发布，tag 推送即发布。
@@ -55,7 +55,7 @@
 
    ```powershell
    npm view dsh-mcviseron-plugin version dist-tags.latest --registry=https://registry.npmjs.org/
-   curl.exe -sI https://registry.npmjs.org/dsh-mcviseron-plugin/-/dsh-mcviseron-plugin-0.8.4.tgz | Select-Object -First 1
+   curl.exe -sI https://registry.npmjs.org/dsh-mcviseron-plugin/-/dsh-mcviseron-plugin-0.8.5.tgz | Select-Object -First 1
    curl.exe -X PUT "https://registry.npmmirror.com/-/package/dsh-mcviseron-plugin/syncs"
    ```
 
@@ -83,7 +83,7 @@ Trusted Publisher 绑定后，**推送 `v*` tag 即直接发布**，不再需要
 
 > `workflow_dispatch` 默认只做 `npm pack --dry-run`；要发布当前 `main` 的版本，取消勾选 `dry-run` 再运行。
 >
-> 最近版本：0.7.8 修复 Linux CI 临时目录；0.8.0/0.8.1 加入 Linux/Web/云重启与关闭并修复 CI；0.8.2 跳过；0.8.3 加入侧边栏重启快捷入口；0.8.4 修复 Windows 重启等待旧进程退出。
+> 最近版本：0.7.8 修复 Linux CI 临时目录；0.8.0/0.8.1 加入 Linux/Web/云重启与关闭并修复 CI；0.8.2 跳过；0.8.3 加入侧边栏重启快捷入口；0.8.5 回退 Windows 重启 helper。
 
 ## 回滚与故障
 

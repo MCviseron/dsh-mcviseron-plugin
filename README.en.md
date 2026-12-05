@@ -155,12 +155,12 @@ Defaults: appearance off / `08:00–23:00`; auto-review both guards on, 6 s, 400
 
 | DSH version | Status |
 | --- | --- |
-| `0.2.2-rc.5` | ✅ pre-adapted (0.2.2-rc.5 types/deps + 131 tests; current desktop still rc.3) |
-| `0.2.2-rc.3` | ✅ current desktop (rc.3 types/deps + 131 tests; real runtime verified) |
-| `0.2.2-rc.1` | ✅ compatible (0.2.2-rc.1 types/deps + 131 tests) |
-| `0.2.1-rc.5` | ✅ compatible (rc.5 types/deps + 131 tests) |
-| `0.2.1-rc.3` | ✅ compatible (rc.3 types/deps + 131 tests) |
-| `0.2.1-rc.2` | ✅ current desktop runtime (131 tests + real Cordis contexts) |
+| `0.2.2-rc.5` | ✅ pre-adapted (0.2.2-rc.5 types/deps + 130 tests; current desktop still rc.3) |
+| `0.2.2-rc.3` | ✅ current desktop (rc.3 types/deps + 130 tests; real runtime verified) |
+| `0.2.2-rc.1` | ✅ compatible (0.2.2-rc.1 types/deps + 130 tests) |
+| `0.2.1-rc.5` | ✅ compatible (rc.5 types/deps + 130 tests) |
+| `0.2.1-rc.3` | ✅ compatible (rc.3 types/deps + 130 tests) |
+| `0.2.1-rc.2` | ✅ current desktop runtime (130 tests + real Cordis contexts) |
 | `0.2.0-rc.x` | ✅ covered by the peer range |
 | `0.1.x` | ❌ unsupported (different settings-namespace model) |
 

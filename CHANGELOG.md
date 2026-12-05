@@ -1,3 +1,13 @@
+## [0.8.5] - 2026-12-06
+
+### Reverted
+
+- **回退 0.8.4 的 Windows 重启 helper**：恢复原来的 Task Scheduler 直接启动应用逻辑；移除等待旧 main/host PID 的 PowerShell helper。设置页和侧边栏仍共用原重启路由。
+
+### Tests
+
+- 合计 **130 项测试**；typecheck、build 全绿。
+
 ## [0.8.4] - 2026-12-06
 
 ### Fixed
