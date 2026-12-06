@@ -52,9 +52,9 @@ MCviseron 的 **DeepSeek Harness（DSH）总插件**：一个 npm 包、一个 `
 
 - Windows 桌面版：「设置 → MCviseron 插件 → 重启 / 关闭」子页提供重启与关闭按钮，点击后确认并重启/关闭桌面应用。
 - Linux / Web / 云服务器：普通 `dsh web` 使用 detached reexec；systemd / Docker / Kubernetes / PID 1 使用 supervisor-exit（退出码 75）；关闭使用 exit 0，保持停止还是被托管器拉起由部署策略决定。详见 [docs/linux-restart.md](docs/linux-restart.md)。
-- 重启方式：Host 写一个临时 PowerShell 助手（detached），先关闭 Electron 主进程；Host 在 IPC 断开后按官方流程优雅关闭所有插件与会话；助手等待主进程与 Host 退出后，清除 `ELECTRON_RUN_AS_NODE` 并重新启动应用。
+- 重启方式：Host 通过 Task Scheduler 一次性任务直接启动应用，并关闭 Electron 主进程；Host 按官方流程优雅退出。
 - 会中断正在运行的任务（与托盘「退出」的提示一致），不会修改插件、配置或会话记录。
-- 只在桌面版可用；`dsh web` 下状态接口返回不可用，设置行自动隐藏。
+- Windows 使用桌面应用重启；Linux/Web/云服务器使用进程模式（supervisor-exit 或 detached reexec）。
 - **为什么不做成托盘菜单项**：DSH 的托盘菜单由 Electron 主进程的 `lib/main.js` 直接构建（`DesktopTray`），插件运行在独立的 Host 子进程里，官方没有提供托盘扩展点；因此本组件只能在设置页提供等价入口。
 
 ### 5. 会话后动作
@@ -250,8 +250,8 @@ DSH 0.2 的官方设置 apiproxy 不向浏览器暴露第三方命名空间，�
 
 | DSH 版本 | 状态 |
 | --- | --- |
-| `0.2.2-rc.5` | ✅ 预适配（0.2.2-rc.5 类型/依赖 + 130 项测试；当前桌面仍为 rc.3） |
-| `0.2.2-rc.3` | ✅ 当前桌面安装（rc.3 类型/依赖 + 130 项测试；真实运行时验证） |
+| `0.2.2-rc.5` | ✅ 当前桌面安装（rc.5 类型/依赖 + 130 项测试；真实运行时验证） |
+| `0.2.2-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 130 项测试） |
 | `0.2.2-rc.1` | ✅ 兼容（0.2.2-rc.1 类型/依赖 + 130 项测试） |
 | `0.2.1-rc.5` | ✅ 兼容（rc.5 类型/依赖 + 130 项测试） |
 | `0.2.1-rc.3` | ✅ 兼容（rc.3 类型/依赖 + 130 项测试） |
