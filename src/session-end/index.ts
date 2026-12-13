@@ -702,9 +702,12 @@ export function apply(ctx: Context, config?: SessionEndConfig): void {
   }, 'mcviseron-session-end: routes')
 
   if (options.enabled) {
-    const root = (ctx as unknown as { root?: unknown }).root
-    const eventBus = (root ?? ctx) as {
-      on?: (event: string, handler: (session: unknown, event: { type?: unknown }) => void) => unknown
+    let eventBus: { on?: (event: string, handler: (session: unknown, event: { type?: unknown }) => void) => unknown }
+    try {
+      const legacy = (ctx as unknown as { root?: unknown }).root
+      eventBus = (legacy ?? ctx) as typeof eventBus
+    } catch {
+      eventBus = ctx as typeof eventBus
     }
     if (typeof eventBus.on === 'function') {
       ctx.effect(() => {

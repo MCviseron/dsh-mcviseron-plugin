@@ -1,3 +1,15 @@
+## [0.8.6] - 2026-12-13
+
+### Compatibility
+
+- **预适配 DSH `0.3.0-rc.1`（nightly next）**：开发依赖升级到 0.3.0-rc.1，并同步 `cordis@4.2.0`、`schemastery@3.20.0`、`cordis-plugin-group/include/loader@1.2.0`；补齐 `dsh-llm` 0.3.0-rc.1 以满足 `dsh-session` 的 peer 图。peerDependencies 追加 `^0.3.0-rc.1`。
+- **Cordis 4.2 移除 `ctx.root`**：`session-end` 的 `session/event` 监听、`auth-cookie` 的 `webserver/index-inject`、`auto-review-fix` 的关机预设守卫不再依赖 `ctx.root`；改为在当前 context 上监听事件，并用 fiber 链上溯根 fiber 判断宿主是否仍在运行，同时保留旧版 `root` 兼容分支。
+- 复核 0.3.0-rc.1 的 Auto review 请求仍为 `purpose: 'auto-review'` + `ENVIRONMENT` 首条消息 + 每条历史一个 JSON，0.7.6 的上下文裁剪继续兼容；Schedule 的 `list({}) -> { items }` / `create(request, sessionId, signal)` / `edit({ id, action, patch }, sessionId, signal)` 签名不变。
+
+### Tests
+
+- 合计 **130 项测试**；typecheck、build 全绿。
+
 ## [0.8.5] - 2026-12-06
 
 ### Reverted

@@ -140,10 +140,23 @@ function effectOf(scope: Context, setup: () => () => void, label: string): void 
 }
 
 /** Whether the root fiber is still ACTIVE, read defensively. */
+function rootFiberOf(scope: Context): unknown {
+  try {
+    const legacy = (scope as unknown as { root?: { fiber?: unknown } }).root
+    if (legacy !== undefined) return legacy.fiber ?? legacy
+  } catch { /* Cordis 4.2 removed the root getter */ }
+  try {
+    let fiber = (scope as unknown as { fiber?: { parent?: { fiber?: unknown } } }).fiber
+    while (fiber?.parent?.fiber !== undefined && fiber.parent.fiber !== fiber) fiber = fiber.parent.fiber as typeof fiber
+    return fiber
+  } catch {
+    return undefined
+  }
+}
+
 function rootIsActive(root: unknown): boolean {
   try {
-    const fiber = (root as { fiber?: { state?: unknown } } | null)?.fiber
-    const state = fiber?.state
+    const state = (root as { state?: unknown } | null | undefined)?.state
     if (typeof state !== 'number') return true
     return state === FIBER_STATE_ACTIVE
   } catch {
@@ -167,7 +180,7 @@ function installPresetGuard(ctx: Context): void {
     if (typeof presets.set !== 'function') return
     if (guardedPresets.has(presets)) return
     const original = presets.set as (session: unknown, name: string) => unknown
-    const root = (scope as unknown as { root?: unknown }).root
+    const root = rootFiberOf(scope)
     const wrapper = function (this: unknown, session: unknown, name: string): unknown {
       if (!rootIsActive(root)) return undefined
       return original.call(this, session, name)

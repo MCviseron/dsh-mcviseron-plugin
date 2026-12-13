@@ -125,8 +125,11 @@ export function makeAuthCookieRoutes(options: { secure: () => boolean }): WebRou
 }
 
 function eventBusOf(ctx: Context): { on?: (event: string, handler: (table: unknown) => void) => unknown } {
-  const root = (ctx as unknown as { root?: unknown }).root
-  return (root ?? ctx) as { on?: (event: string, handler: (table: unknown) => void) => unknown }
+  try {
+    const legacy = (ctx as unknown as { root?: unknown }).root
+    if (legacy !== undefined) return legacy as { on?: (event: string, handler: (table: unknown) => void) => unknown }
+  } catch { /* Cordis 4.2 removed the root getter */ }
+  return ctx as { on?: (event: string, handler: (table: unknown) => void) => unknown }
 }
 
 function installIndexInjection(ctx: Context): void {
