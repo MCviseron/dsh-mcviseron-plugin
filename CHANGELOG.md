@@ -1,3 +1,14 @@
+## [0.8.8] - 2026-12-14
+
+### Fixed
+
+- **Cordis 4.2 服务访问**：`appearance` 诊断与 `archive-integration` 不再用 `ctx.loader` 直接属性访问（4.2 会因缺少 inject 抛错），改为优先 `ctx.get('loader')` 并保留旧式 fallback；否则归档时间页会静默不注册。
+- **审批翻译诊断**：审批包装器安装日志改为检查 traceable 服务的原始 target，避免把 Cordis 代理身份比较误报成失败；翻译跳过/失败原因写入同一日志，便于确认 DSH 0.3 的 approval/llm 路由。
+
+### Tests
+
+- 合计 **131 项测试**；typecheck、build 全绿。
+
 ## [0.8.7] - 2026-12-14
 
 ### Fixed

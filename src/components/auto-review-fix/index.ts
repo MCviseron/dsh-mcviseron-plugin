@@ -228,10 +228,10 @@ export async function decorateApprovalRequest(
 ): Promise<unknown> {
   if (!settings.enabled || request === null || typeof request !== 'object') return request
   const display = (request as { displayReason?: unknown }).displayReason
-  if (display === null || typeof display !== 'object' || Array.isArray(display)) return request
+  if (display === null || typeof display !== 'object' || Array.isArray(display)) { logAutoReview('approval skipped: no-display'); return request }
   const record = display as LocaleText
   const key = chineseKey(record)
-  if (key === undefined) return request
+  if (key === undefined) { logAutoReview('approval skipped: no-chinese-key'); return request }
   const english = englishText(record)
   if (english === undefined || !isAutoReviewText(english)) return request
   const localized = record[key]
@@ -422,7 +422,9 @@ function installApprovalTranslation(ctx: Context, settings: AutoReviewSettings, 
     try {
       approval.request = wrapper
       guardedApproval.add(approval)
-      logAutoReview('approval wrapper installed: ' + (approval.request === wrapper ? 'ok' : 'assignment-did-not-stick'))
+      const raw = (approval as unknown as { [key: symbol]: unknown })[Symbol.for('cordis.original')] ?? approval
+      const installed = Object.getOwnPropertyDescriptor(raw, 'request')?.value === wrapper
+      logAutoReview('approval wrapper installed: ' + (installed ? 'ok' : 'traceable-assignment-unverified'))
     } catch (error) {
       logAutoReview('approval wrapper failed: ' + (error instanceof Error ? error.message : String(error)))
       return

@@ -67,7 +67,12 @@ export function apply(ctx: Context, _config?: AppearanceConfig): void {
         }
         const mcviseronRows = rows.filter((row) => JSON.stringify(row).includes('mcviseron'))
         const loaderEntries: unknown[] = []
-        const loader = (ctx as unknown as { loader?: { entries?: () => Iterable<{ options?: { name?: string }; disabled?: boolean; fiber?: unknown }> } }).loader
+        const get = (ctx as unknown as { get?: (name: string) => unknown }).get
+        let loader: { entries?: () => Iterable<{ options?: { name?: string }; disabled?: boolean; fiber?: unknown }> } | undefined
+        try { loader = get?.('loader') as typeof loader } catch { /* fall through */ }
+        if (loader === undefined) {
+          try { loader = (ctx as unknown as { loader?: typeof loader }).loader } catch { /* Cordis 4.2 requires inject */ }
+        }
         for (const entry of loader?.entries?.() ?? []) {
           if (String(entry.options?.name ?? '').includes('mcviseron')) {
             loaderEntries.push({ name: entry.options?.name, disabled: Boolean(entry.disabled), fiber: Boolean(entry.fiber) })

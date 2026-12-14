@@ -39,3 +39,16 @@ test('archive status reports observed, manual and unknown counts when detected',
     assert.equal(status.unknownCount, 1)
   } finally { rmSync(f.home, { recursive: true, force: true }) }
 })
+
+test('archive status reads the loader through ctx.get on Cordis 4.2', () => {
+  const home = mkdtempSync(join(process.env.TEMP || process.env.TMPDIR || (process.platform === 'win32' ? 'C:/Users/25639/AppData/Local/Temp' : '/tmp'), 'mcviseron-archive-'))
+  try {
+    const dir = join(home, 'dsh-session-archive')
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, 'archive-ledger.json'), JSON.stringify({ version: 1, entries: {} }))
+    process.env.DSH_HOME = home
+    const loader = { entries: () => [{ options: { name: '@linxin666/dsh-session-archive' }, disabled: false, fiber: {} }] }
+    const ctx = { get: (name: string) => name === 'loader' ? loader : name === 'workspaceRegistry' ? { archivedSessionIds: ['session-a'] } : undefined }
+    assert.equal(makeArchiveStatus(ctx as any).available, true)
+  } finally { rmSync(home, { recursive: true, force: true }) }
+})

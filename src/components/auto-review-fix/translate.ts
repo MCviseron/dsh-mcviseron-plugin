@@ -1,3 +1,7 @@
+import { appendFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 /**
  * Chinese display translation for an English tool-approval reason.
  *
@@ -36,6 +40,13 @@ const SYSTEM_PROMPT = [
   '- Keep tool names, file paths, identifiers, URLs, JSON and code exactly as written.',
   '- Preserve meaning and ordering; do not summarize, add or omit anything.',
 ].join('\n')
+
+/** Best-effort translation diagnostics. */
+function logTranslation(message: string): void {
+  try {
+    appendFileSync(join(tmpdir(), 'dsh-mcviseron-auto-review.log'), new Date().toISOString() + ' approval translation: ' + message + '\n', 'utf8')
+  } catch { /* diagnostics must never break the approval */ }
+}
 
 /** Bounded source-string cache; FIFO eviction, process lifetime. */
 const CACHE_LIMIT = 256
@@ -206,9 +217,9 @@ export async function translateForDisplay(
   if (source.length === 0 || source.length > settings.maxChars) return undefined
   const cached = cache.get(source)
   if (cached !== undefined) return cached
-  if (llm === undefined || typeof llm.stream !== 'function') return undefined
+  if (llm === undefined || typeof llm.stream !== 'function') { logTranslation('no-llm'); return undefined }
   const route = translationRoute(settings, request)
-  if (route === undefined) return undefined
+  if (route === undefined) { logTranslation('no-route'); return undefined }
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new Error('translation timeout')), settings.timeoutMs)
@@ -234,7 +245,8 @@ export async function translateForDisplay(
     }
     cache.set(source, cleaned)
     return cleaned
-  } catch {
+  } catch (error) {
+    logTranslation('stream-error: ' + (error instanceof Error ? error.message : String(error)))
     return undefined
   } finally {
     clearTimeout(timer)

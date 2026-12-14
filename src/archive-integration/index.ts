@@ -16,7 +16,12 @@ function dshHome(): string {
 
 function archiveAvailable(ctx: Context): boolean {
   try {
-    const loader = (ctx as unknown as { loader?: { entries?: () => Iterable<ArchiveEntry> } }).loader
+    const get = (ctx as unknown as { get?: (name: string) => unknown }).get
+    let loader: { entries?: () => Iterable<ArchiveEntry> } | undefined
+    try { loader = get?.('loader') as typeof loader } catch { /* fall through */ }
+    if (loader === undefined) {
+      try { loader = (ctx as unknown as { loader?: typeof loader }).loader } catch { /* Cordis 4.2 requires inject */ }
+    }
     for (const entry of loader?.entries?.() ?? []) {
       const name = String(entry.options?.name ?? '')
       if (name.includes('session-archive') && entry.disabled !== true && entry.fiber !== undefined && entry.fiber !== null) return true
