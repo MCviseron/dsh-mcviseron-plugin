@@ -1,4 +1,7 @@
+import { appendFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { installReviewContextGuard, type ReviewContextSettings } from './review-context.ts'
 import {
@@ -36,6 +39,13 @@ import {
  * Both guards are feature-detected and degrade to a no-op, so the component
  * keeps working across DSH generations that add or remove either seam.
  */
+
+/** Best-effort diagnostic log shared with the review-context guard. */
+function logAutoReview(message: string): void {
+  try {
+    appendFileSync(join(tmpdir(), 'dsh-mcviseron-auto-review.log'), new Date().toISOString() + ' ' + message + '\n', 'utf8')
+  } catch { /* diagnostics must never break approval */ }
+}
 
 /** Cordis `FiberState.ACTIVE` (see `@deepseek-ai/cordis` FiberState). */
 const FIBER_STATE_ACTIVE = 2
@@ -412,7 +422,9 @@ function installApprovalTranslation(ctx: Context, settings: AutoReviewSettings, 
     try {
       approval.request = wrapper
       guardedApproval.add(approval)
-    } catch {
+      logAutoReview('approval wrapper installed: ' + (approval.request === wrapper ? 'ok' : 'assignment-did-not-stick'))
+    } catch (error) {
+      logAutoReview('approval wrapper failed: ' + (error instanceof Error ? error.message : String(error)))
       return
     }
     effectOf(scope, () => () => {

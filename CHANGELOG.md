@@ -1,3 +1,14 @@
+## [0.8.7] - 2026-12-14
+
+### Fixed
+
+- **审批理由不翻译（DSH 0.3）**：0.3 的账户路由 provider 需要请求携带 owning sessionId；审批翻译的 llm.stream 补上 sessionId，否则翻译请求失败后静默回退英文。
+- 审批包装器安装结果写入 %TEMP%\\dsh-mcviseron-auto-review.log（installed / assignment-did-not-stick / failed），便于确认 DSH 0.3 的 approval 服务是否可包装。
+
+### Tests
+
+- 合计 **130 项测试**；typecheck、build 全绿。
+
 ## [Unreleased]
 
 ### Compatibility

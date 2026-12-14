@@ -183,6 +183,7 @@ test('approval guard translates only the reviewer note, not the Auto-review lead
   assert.equal(llm.calls[0].provider, 'deepseek-official')
   assert.equal(llm.calls[0].model, 'deepseek-flash')
   assert.equal(llm.calls[0].temperature, 0)
+  assert.equal(llm.calls[0].sessionId, 'session-1')
 })
 
 test('approval guard caches one translation per source string', async () => {

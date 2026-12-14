@@ -146,6 +146,16 @@ function sessionRoute(request: unknown): { provider: string; model: string } | u
   return undefined
 }
 
+/** Read the owning session id so 0.3 account-routed providers can resolve it. */
+function sessionIdOf(request: unknown): string | undefined {
+  try {
+    const id = (request as { agent?: { session?: { id?: unknown } } } | null)?.agent?.session?.id
+    return typeof id === 'string' && id !== '' ? id : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** Choose the model route for the display translation. */
 export function translationRoute(
   settings: TranslationSettings,
@@ -203,9 +213,11 @@ export async function translateForDisplay(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new Error('translation timeout')), settings.timeoutMs)
   try {
+    const sessionId = sessionIdOf(request)
     const stream = await llm.stream({
       provider: route.provider,
       model: route.model,
+      ...(sessionId === undefined ? {} : { sessionId }),
       system: SYSTEM_PROMPT,
       messages: [{ role: 'user', content: [{ type: 'text', text: source }] }],
       temperature: 0,
