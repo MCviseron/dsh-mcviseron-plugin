@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Compatibility
+
+- **DSH `0.3.0-rc.1` 真实运行时验证**：桌面已升级到 0.3.0-rc.1（stable channel）；插件条目 active，automation_task_list 与 set_session_end_action 正常，130 项测试全绿。0.3 的全局 Web 认证会让未带浏览器 cookie 的直接 HTTP 请求返回 401，这是 DSH 新行为，不是插件路由故障。
+
 ## [0.8.6] - 2026-12-13
 
 ### Compatibility
