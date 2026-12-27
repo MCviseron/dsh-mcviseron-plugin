@@ -9,8 +9,8 @@
 | 标题 | 维护 dsh-mcviseron-plugin 对最新 DSH 的兼容性 |
 | 任务 id | `schedule-f3ea5b03-26e2-4192-95d7-d3d4b61ef751` |
 | 规则 | 每周一 10:00（`Asia/Shanghai`） |
-| 当前桌面 | installed `0.3.0-rc.1`（stable） |
-| 当前 npm | latest/next `0.3.0-rc.4` |
+| 当前桌面 | installed `0.3.0-rc.4`（stable） |
+| 当前 npm | latest `0.3.0-rc.5` / next `0.4.0-rc.1` |
 | 插件组件 | 8 个 |
 
 ## 任务提示词
@@ -21,7 +21,7 @@
 ## 0. 先判定版本（必须）
 - 读已安装桌面版本：D:\DeepSeek Harness\resources\app.asar 的 package.json version；读 D:\DeepSeek Harness\resources\app-update.yml 的 channel。
 - npm 同时读 dist-tags.latest 和 dist-tags.next；`npm view @deepseek-ai/dsh version` 只是 latest，不代表桌面 nightly 的下一版。
-- 当前基线：installed=0.3.0-rc.1，channel=stable，latest=0.3.0-rc.4，next=0.3.0-rc.4（npm next 已高于桌面 installed，需按 next 预适配；0.3.0-rc.1 已完成真实运行时验证）。
+- 当前基线：installed=0.3.0-rc.4，channel=stable，latest=0.3.0-rc.5，next=0.4.0-rc.1（npm next 已高于桌面 installed，需按 next 预适配；0.3.0-rc.4 已完成类型/测试，桌面升级后还需真实验证）。
 - 如果桌面 nightly 已提示/已升级到 next，或 next 比 installed 新，必须按 next 预适配；不要因为 latest 等于当前声明就回复“已是最新兼容版本”。
 - 只有 installed 等于 next、latest 也等于该版本时才可以结束。
 
@@ -42,8 +42,8 @@
 1. 读取 package.json、CHANGELOG.md 的 Compatibility、README 兼容性表。
 2. 获取 installed/latest/next 和 channel；按第 0 节判断。
 3. 需要预适配 next 时：
-   a. devDependencies 中这些 @deepseek-ai 包升到 next（当前 ^0.2.2-rc.5）：dsh-client-connection、dsh-client-locale、dsh-client-store、dsh-client-ui-renderer、dsh-client-ui-settings、dsh-client-ui-slots、dsh-host-webserver、dsh-settings；补同版 peer 图：dsh-scope、dsh-brand、dsh-session、dsh-app-boot、dsh-config-editor、dsh-home-paths、dsh-launch-environment、dsh-error；并同步 cordis@4.1.0、schemastery@3.19.0、cordis-plugin-group/loader/include@1.1.0。
-   b. peerDependencies 同时保留 installed/latest/next；当前为 `^0.2.0-rc.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.5 || ^0.2.2-rc.1 || ^0.2.2-rc.3 || ^0.2.2-rc.5`。
+   a. devDependencies 中这些 @deepseek-ai 包升到 next（当前 ^0.4.0-rc.1）：dsh-client-connection、dsh-client-locale、dsh-client-store、dsh-client-ui-renderer、dsh-client-ui-settings、dsh-client-ui-slots、dsh-host-webserver、dsh-settings；补同版 peer 图：dsh-scope、dsh-brand、dsh-session、dsh-app-boot、dsh-config-editor、dsh-home-paths、dsh-launch-environment、dsh-error；并同步 cordis@4.3.0、schemastery@3.21.0、cordis-plugin-group/loader/include@1.3.0。
+   b. peerDependencies 同时保留 installed/latest/next；当前为 `^0.2.0-rc.2 || ^0.2.1-rc.2 || ^0.2.1-rc.3 || ^0.2.1-rc.5 || ^0.2.2-rc.1 || ^0.2.2-rc.3 || ^0.2.2-rc.5 || ^0.3.0-rc.1 || ^0.3.0-rc.4 || ^0.3.0-rc.5 || ^0.4.0-rc.1`。
    c. pnpm install；不要用 npm publish。
    d. pnpm check：tsc --noEmit、131 项 node 测试、esbuild 构建；修复类型/API 差异，补测试。
    e. 更新 README.md / README.en.md 兼容性表、CHANGELOG.md 的 Unreleased/Compatibility 段落；记录 installed 与 next 的区别。
@@ -62,7 +62,7 @@
 
 ## 5. 手动验证要点
 - 插件管理器显示八个组件；外观、设置桥、Auto review 翻译/上下文裁剪、Todo notice、session-end、auth-cookie、automation-tasks、条件归档时间页仍可用。
-- rc.5 类型和单测全绿；当前本地桌面 installed=0.3.0-rc.1（stable），已完成真实运行时验证；npm latest/next 已为 0.3.0-rc.4，rc.4 待桌面升级后做真实验证。
+- 当前本地桌面 installed=0.3.0-rc.4（stable），已完成类型/测试；npm latest=0.3.0-rc.5、next=0.4.0-rc.1，0.4.0-rc.1 已预适配但待桌面升级后做真实验证。
 
 ## 6. 提交、版本和 tag 规则
 - 周检自动化：允许 commit、push、创建并推送 tag。
@@ -86,7 +86,7 @@
   1. inventory() 读取 observedArchiveIds(built.rows)；
   2. marker 已存在时新缺失条目录为 source "manual"，首次初始化时录为 source "observed"；调用 flushLedger() 并重建 inventory；
   3. marker 不存在时写 {"version":1}；
-  4. recordManualArchive 的配置默认值设为 true，但 autoDeleteEnabled 必须保持 false，不得修改 autoDelete 逻辑。
+  4. recordManualArchive 的配置默认值必须保持 false（与第三方说明“默认关闭”一致），不得为自动回填而擅自改成 true；autoDeleteEnabled 必须保持 false，不得修改 autoDelete 逻辑；只有用户手动开启补记开关时才允许回填。
 - 不修改 dsh-mcviseron-plugin 对第三方包的依赖；包不存在或无 ledger 时必须 no-op。
 - 验证落盘台账与归档页：历史 observed 保留“（补记）”，初始化后的新归档应为 manual，不再显示“（补记）”；若仍有 unknown，报告版本、lib 标记和 ledger 状态。
 ```
@@ -98,5 +98,5 @@
 1. 读取 profile `node_modules` 中归档插件版本；
 2. 检查 `lib/index.js` 是否仍有 `mcviseron archive-time backfill` 标记；
 3. 插件更新覆盖补丁时，按任务提示词第 8 节重新应用：首次初始化 `observed`、之后新归档 `manual`，保留 `mcviseron-observer.json` 标记；
-4. `autoDeleteEnabled` 必须保持 `false`；
+4. `recordManualArchive` 默认值保持 `false`（与第三方“默认关闭”说明一致），不得自动改为 `true`；`autoDeleteEnabled` 必须保持 `false`；
 5. 未安装归档插件时跳过，不加入 `dsh-mcviseron-plugin` 依赖。

@@ -1,3 +1,14 @@
+## [0.8.10] - 2026-12-27
+
+### Compatibility
+
+- **预适配 DSH `0.4.0-rc.1`（next）**：devDependencies 升级到 0.4.0-rc.1，同步 `cordis@4.3.0`、`schemastery@3.21.0`、`cordis-plugin-group/include/loader@1.3.0`；peerDependencies 追加 `^0.3.0-rc.5`、`^0.4.0-rc.1`。
+- 当前桌面 installed 为 `0.3.0-rc.4`（stable）；latest 为 `0.3.0-rc.5`，next 为 `0.4.0-rc.1`。
+
+### Tests
+
+- 合计 **131 项测试**；typecheck、build 全绿。
+
 ## [0.8.9] - 2026-12-20
 
 ### Compatibility
